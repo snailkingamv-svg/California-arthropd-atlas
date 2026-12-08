@@ -66,6 +66,72 @@ function renderSpecies() {
     if (item) showSpecies(item);
   }));
 }
+// Live California taxonomic browser: Insecta/Arachnida -> orders -> families -> species.
+// GBIF occurrence facets provide California-recorded taxa; each species key is resolved to its accepted name.
+const GBIF_API = "https://api.gbif.org/v1";
+const TAXON_FACET_LIMIT = 1000;
+async function gbifFacet(params) {
+  const q = new URLSearchParams({country:"US", stateProvince:"California", limit:"0", facetLimit:String(TAXON_FACET_LIMIT), ...params});
+  const r = await fetch(`${GBIF_API}/occurrence/search?${q}`);
+  if (!r.ok) throw new Error(`GBIF request failed (${r.status})`);
+  const d = await r.json();
+  return (d.facetResults || [])[0]?.counts || [];
+}
+async function gbifTaxon(key) {
+  const r = await fetch(`${GBIF_API}/species/${encodeURIComponent(key)}`);
+  if (!r.ok) throw new Error(`Could not resolve GBIF taxon ${key}`);
+  return r.json();
+}
+function liveTaxonNode(title, count, inner, css="tax-order") {
+  return `<details class="${css}"><summary><span><b>${escapeHTML(title)}</b><small>${Number(count||0).toLocaleString()} occurrence records</small></span></summary>${inner}</details>`;
+}
+async function loadLiveTaxonomy() {
+  const key = $("taxon-class").value;
+  const status = $("taxonomy-status"), root = $("live-taxonomy-tree");
+  root.innerHTML = "";
+  status.textContent = "Finding California orders in GBIF…";
+  try {
+    const orderFacets = await gbifFacet({classKey:key, facet:"orderKey"});
+    if (!orderFacets.length) { status.textContent = "No order facets returned. Try again later or check GBIF records."; return; }
+    const orders=[];
+    for (let i=0;i<orderFacets.length;i+=8) orders.push(...await Promise.all(orderFacets.slice(i,i+8).map(async o=>{try{return {...o,taxon:await gbifTaxon(o.name)}}catch{return {...o,taxon:{scientificName:`Order taxon ${o.name}`}}}})));
+    status.textContent = `Found ${orders.length} orders with California occurrence records. Open an order to load its families.`;
+    root.innerHTML = orders.map(o => `<details class="tax-group"><summary><span><b>${escapeHTML(o.taxon.scientificName || o.taxon.canonicalName || o.name)}</b><small>${Number(o.count).toLocaleString()} occurrence records</small></span></summary><div class="tax-orders"><button class="button button-outline-card load-families" data-key="${escapeHTML(o.name)}" data-count="${o.count}">Load families</button><div class="family-slot"></div></div></details>`).join("");
+    root.querySelectorAll(".load-families").forEach(btn => btn.addEventListener("click", async () => {
+      const slot = btn.nextElementSibling;
+      if (btn.dataset.loaded === "yes") { slot.classList.toggle("hidden"); return; }
+      btn.disabled = true; btn.textContent = "Loading families…";
+      try {
+        const familyFacets = await gbifFacet({classKey:key, orderKey:btn.dataset.key, facet:"familyKey"});
+        const fams=[];
+        for(let i=0;i<familyFacets.length;i+=8) fams.push(...await Promise.all(familyFacets.slice(i,i+8).map(async f=>{try{return {...f,taxon:await gbifTaxon(f.name)}}catch{return {...f,taxon:{scientificName:`Family taxon ${f.name}`}}}})));
+        slot.innerHTML = fams.length ? fams.map(f => `<details class="tax-family"><summary><span><b>${escapeHTML(f.taxon.scientificName || f.taxon.canonicalName || f.name)}</b><small>${Number(f.count).toLocaleString()} occurrence records</small></span></summary><div class="tax-species"><button class="button button-outline-card load-species" data-key="${escapeHTML(f.name)}">Load all listed species</button><div class="species-slot"></div></div></details>`).join("") : `<p class="muted small">No family facets for this order.</p>`;
+        slot.querySelectorAll(".load-species").forEach(fbtn => fbtn.addEventListener("click", async () => {
+          const speciesSlot = fbtn.nextElementSibling;
+          if (fbtn.dataset.loaded === "yes") { speciesSlot.classList.toggle("hidden"); return; }
+          fbtn.disabled = true; fbtn.textContent = "Loading species names…";
+          try {
+            const sp = await gbifFacet({classKey:key, orderKey:btn.dataset.key, familyKey:fbtn.dataset.key, facet:"speciesKey"});
+            if (!sp.length) { speciesSlot.innerHTML = `<p class="muted small">No species-level keys returned. Some records may only be identified to genus or family.</p>`; }
+            else {
+              speciesSlot.innerHTML = `<p class="muted small">Resolving ${sp.length} GBIF species names…</p>`;
+              const resolved=[];
+              for (let i=0;i<sp.length;i+=8) {
+                const batch=await Promise.all(sp.slice(i,i+8).map(async item=>{try{return await gbifTaxon(item.name)}catch{return {key:item.name, scientificName:`GBIF taxon ${item.name}`, rank:"UNKNOWN"}}}));
+                resolved.push(...batch);
+              }
+              speciesSlot.innerHTML = resolved.map(t => `<article class="tax-species-card"><div><b><i>${escapeHTML(t.scientificName || t.canonicalName || "Unresolved name")}</i></b><small>${escapeHTML(t.rank || "Taxon")} · GBIF taxon ${escapeHTML(t.key)}</small></div><a class="button button-outline-card" href="https://www.gbif.org/species/${encodeURIComponent(t.key)}" target="_blank" rel="noreferrer">Taxon profile ↗</a></article>`).join("");
+            }
+            fbtn.dataset.loaded="yes"; fbtn.textContent=`Show / hide species (${sp.length})`; fbtn.disabled=false;
+          } catch(e) { speciesSlot.innerHTML=`<p class="muted small">Could not load species: ${escapeHTML(e.message)}</p>`; fbtn.textContent="Retry species"; fbtn.disabled=false; }
+        }));
+        btn.dataset.loaded="yes"; btn.textContent=`Show / hide families (${fams.length})`; btn.disabled=false;
+      } catch(e) { slot.innerHTML=`<p class="muted small">Could not load families: ${escapeHTML(e.message)}</p>`; btn.textContent="Retry families"; btn.disabled=false; }
+    }));
+  } catch(e) { status.textContent=`Could not load taxonomy: ${e.message}. Check your connection and try again.`; }
+}
+$("load-taxonomy").addEventListener("click", loadLiveTaxonomy);
+
 // Live California arthropod checklist built from GBIF occurrence-name facets.
 let checklistOffset = 0;
 let checklistNames = [];

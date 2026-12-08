@@ -90,3 +90,10 @@ This is an evidence-based occurrence index, not a complete inventory of all arth
 
 ## Taxonomy browser (v5)
 The Field Guide now presents records hierarchically: major group (Insecta, Arachnida, or Chilopoda) → order → family → record. “Insects” and “Arachnids” are broad taxonomic groups, not families. The current eight curated records populate only the families represented by those records; empty families are not fabricated. Two entries are genus-level aggregates (`Aphonopelma spp.` and `Stenopelmatidae`-level Jerusalem cricket grouping), not confirmed single species. The live GBIF checklist remains a separate occurrence-name search and should be taxonomically verified before treating a name as a California species.
+
+
+## Version 6: live family-to-species browser
+
+The Field Guide includes a live GBIF occurrence-backed browser for Insecta and Arachnida. It loads California order facets, then family facets, then species keys for the selected family. Species keys are resolved through the GBIF Species API and link to GBIF taxon profiles. This is a much broader, expandable list than the eight curated starter profiles.
+
+Limitations: results represent GBIF occurrence records associated with California (country US, stateProvince California), not a definitive checklist of every species capable of occurring in the state. Historical records, synonyms, duplicate records, misidentifications, incomplete taxonomy, and records identified only to higher ranks can affect coverage. The browser requires internet access; the returned live taxonomy is not fully available offline. GBIF occurrence and taxonomy services are documented at https://techdocs.gbif.org/en/openapi/v1/occurrence and https://techdocs.gbif.org/en/openapi/v1/species.

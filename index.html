@@ -101,7 +101,16 @@
           <option value="All">All major groups</option><option>Insects</option><option>Arachnids</option><option>Centipedes</option><option>Millipedes</option><option>Other arthropods</option>
         </select>
       </div>
-      <p class="muted small">Browse from major arthropod groups to orders, families, and the records currently in the guide. Insects and arachnids are major groups, not families. The eight starter records are examples; this hierarchy will expand as verified species records are added.</p>
+      <p class="muted small">Browse California occurrence-backed taxonomy from class to order, family, and species. Choose Insects or Arachnids, then open each order and family. The list is generated from GBIF records rather than limiting each family to one sample species.</p>
+      <div class="panel taxonomy-browser">
+        <h3>California insect & arachnid families</h3>
+        <p class="muted small">Live GBIF occurrence-backed taxonomy. Families appear when GBIF has California records under that group. Species are listed by accepted GBIF species keys when available. Historical records, synonyms, and identification errors may occur; this is not a guarantee of current presence.</p>
+        <div class="search-row"><select id="taxon-class" aria-label="Choose major group"><option value="216">Insects (Insecta)</option><option value="367">Arachnids (Arachnida)</option></select><button id="load-taxonomy" class="button button-dark">Load orders & families</button></div>
+        <p id="taxonomy-status" class="muted small" aria-live="polite">Choose a group and load its California taxonomy. Internet connection required.</p>
+        <div id="live-taxonomy-tree" class="taxonomy-tree"></div>
+      </div>
+      <h3 class="starter-heading">Starter reference profiles</h3>
+      <p class="muted small">These eight hand-written profiles are examples with extra identification notes. They are separate from the much larger live taxonomy browser above.</p>
       <div id="taxonomy-tree" class="taxonomy-tree"></div>
     </section>
 
