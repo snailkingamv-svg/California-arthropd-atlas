@@ -86,3 +86,7 @@ On an iPhone, deploy the folder to an HTTPS host, open the site in Safari, tap S
 The app now includes a live California Arthropoda occurrence-name checklist. Open the **California checklist** tab and choose **Load California checklist**. It queries the GBIF occurrence API for US / California / Arthropoda records and displays scientific-name facets with record counts and links. The interface pages through up to 500 name facets at a time.
 
 This is an evidence-based occurrence index, not a complete inventory of all arthropods that could occur in California and not a verified count of species. Occurrence names can include synonyms, historical records, duplicates across datasets, and identification errors. Verify taxonomy and specimen/observation details before treating a record as a confirmed state occurrence. Internet access is required to load the checklist; the curated field-guide sample remains available offline.
+
+
+## Taxonomy browser (v5)
+The Field Guide now presents records hierarchically: major group (Insecta, Arachnida, or Chilopoda) → order → family → record. “Insects” and “Arachnids” are broad taxonomic groups, not families. The current eight curated records populate only the families represented by those records; empty families are not fabricated. Two entries are genus-level aggregates (`Aphonopelma spp.` and `Stenopelmatidae`-level Jerusalem cricket grouping), not confirmed single species. The live GBIF checklist remains a separate occurrence-name search and should be taxonomically verified before treating a name as a California species.

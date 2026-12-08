@@ -37,22 +37,31 @@ document.querySelectorAll("[data-view]").forEach(button => button.addEventListen
 
 function renderSpecies() {
   const query = ($("guide-search")?.value || "").trim().toLowerCase();
-  const group = $("group-filter")?.value || "All";
+  const selected = $("group-filter")?.value || "All";
+  const majorGroup = item => item.taxonomic_class === "Insecta" ? "Insects" : item.taxonomic_class === "Arachnida" ? "Arachnids" : item.taxonomic_class === "Chilopoda" ? "Centipedes" : item.taxonomic_class === "Diplopoda" ? "Millipedes" : "Other arthropods";
   const filtered = species.filter(item => {
-    const text = [item.common_name, item.scientific_name, item.family, item.group].join(" ").toLowerCase();
-    return text.includes(query) && (group === "All" || item.group === group);
+    const haystack = [item.common_name,item.scientific_name,item.family,item.order,item.group,item.taxonomic_class].join(" ").toLowerCase();
+    return haystack.includes(query) && (selected === "All" || majorGroup(item) === selected);
   });
-  $("species-grid").innerHTML = filtered.map(item => `
-    <article class="species-card">
-      <span class="tag">${escapeHTML(item.group)}</span>
-      <h3>${escapeHTML(item.common_name)}</h3>
-      <p class="latin">${escapeHTML(item.scientific_name)}</p>
-      <p>${escapeHTML(item.summary)}</p>
-      <p><b>Family:</b> ${escapeHTML(item.family || "Not specified")}</p>
-      <p><b>California status:</b> ${escapeHTML(item.california_status || "Needs verification")}</p>
-      <button class="button button-outline-card" data-species="${escapeHTML(item.id)}">View profile</button>
-    </article>`).join("") || `<p class="muted">No matching starter records. Try a broader search or use Explore records.</p>`;
-  document.querySelectorAll("[data-species]").forEach(btn => btn.addEventListener("click", () => {
+  const groups = ["Insects","Arachnids","Centipedes","Millipedes","Other arthropods"];
+  const root = $("taxonomy-tree");
+  root.innerHTML = groups.map(groupName => {
+    const members = filtered.filter(item => majorGroup(item) === groupName);
+    const allCount = species.filter(item => majorGroup(item) === groupName).length;
+    if (!members.length) return "";
+    const orders = [...new Set(members.map(x => x.order || "Order not assigned"))].sort();
+    const orderHTML = orders.map(order => {
+      const orderMembers = members.filter(x => (x.order || "Order not assigned") === order);
+      const families = [...new Set(orderMembers.map(x => x.family || "Family not assigned"))].sort();
+      const familyHTML = families.map(family => {
+        const familyMembers = orderMembers.filter(x => (x.family || "Family not assigned") === family);
+        return `<details class="tax-family"><summary><span><b>${escapeHTML(family)}</b><small>${familyMembers.length} record${familyMembers.length===1?"":"s"}</small></span></summary><div class="tax-species">${familyMembers.map(item => `<article class="tax-species-card"><div><b>${escapeHTML(item.common_name)}</b><i>${escapeHTML(item.scientific_name)}</i><small>${escapeHTML(item.record_level || "Taxonomic record")} · ${escapeHTML(item.california_status || "California status needs verification")}</small></div><button class="button button-outline-card" data-species="${escapeHTML(item.id)}">View profile</button></article>`).join("")}</div></details>`;
+      }).join("");
+      return `<details class="tax-order"><summary><span><b>${escapeHTML(order)}</b><small>${orderMembers.length} record${orderMembers.length===1?"":"s"}</small></span></summary>${familyHTML}</details>`;
+    }).join("");
+    return `<details class="tax-group" open><summary><span><b>${escapeHTML(groupName)}</b><small>${members.length} of ${allCount} starter records</small></span></summary><div class="tax-orders">${orderHTML}</div></details>`;
+  }).join("") || `<p class="muted">No matching groups or families. Try a broader search.</p>`;
+  root.querySelectorAll("[data-species]").forEach(btn => btn.addEventListener("click", () => {
     const item = species.find(x => x.id === btn.dataset.species);
     if (item) showSpecies(item);
   }));
@@ -91,8 +100,10 @@ $("checklist-search").addEventListener("input", renderChecklist);
 function showSpecies(item) {
   const detail = [
     `${item.common_name} (${item.scientific_name})`,
+    `Major group: ${item.taxonomic_class || item.group}`,
+    `Order: ${item.order || "Not specified"}`,
     `Family: ${item.family || "Not specified"}`,
-    `Group: ${item.group}`,
+    `Record level: ${item.record_level || "Not specified"}`,
     `California status: ${item.california_status || "Needs verification"}`,
     `Identification notes: ${item.identification || "No diagnostic notes yet."}`,
     `Habitat: ${item.habitat || "Not specified"}`,

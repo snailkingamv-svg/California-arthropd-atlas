@@ -12,7 +12,10 @@
     "sources": [
       "iNaturalist taxon records",
       "California museum collections; verify specimen-level records"
-    ]
+    ],
+    "taxonomic_class": "Arachnida",
+    "order": "Araneae",
+    "record_level": "Species-level record"
   },
   {
     "id": "aphonopelma-spp",
@@ -28,7 +31,10 @@
       "iNaturalist",
       "GBIF",
       "taxonomic revisions required for species-level ID"
-    ]
+    ],
+    "taxonomic_class": "Arachnida",
+    "order": "Araneae",
+    "record_level": "Genus-level group"
   },
   {
     "id": "phidippus-johnsoni",
@@ -43,7 +49,10 @@
     "sources": [
       "iNaturalist taxon records",
       "regional spider references"
-    ]
+    ],
+    "taxonomic_class": "Arachnida",
+    "order": "Araneae",
+    "record_level": "Species-level record"
   },
   {
     "id": "stenopelmatus-spp",
@@ -58,7 +67,10 @@
     "sources": [
       "iNaturalist",
       "CalBug / museum specimen records where available"
-    ]
+    ],
+    "taxonomic_class": "Insecta",
+    "order": "Orthoptera",
+    "record_level": "Genus-level group"
   },
   {
     "id": "hadrurus-arizonensis",
@@ -74,7 +86,10 @@
       "iNaturalist",
       "GBIF",
       "scorpion taxonomic literature"
-    ]
+    ],
+    "taxonomic_class": "Arachnida",
+    "order": "Scorpiones",
+    "record_level": "Species-level record"
   },
   {
     "id": "mastigoproctus-giganteus",
@@ -89,7 +104,10 @@
     "sources": [
       "iNaturalist",
       "GBIF; verify California records"
-    ]
+    ],
+    "taxonomic_class": "Arachnida",
+    "order": "Thelyphonida",
+    "record_level": "Species-level record"
   },
   {
     "id": "scolopendra-polymorpha",
@@ -105,7 +123,10 @@
       "iNaturalist",
       "GBIF",
       "regional myriapod literature"
-    ]
+    ],
+    "taxonomic_class": "Chilopoda",
+    "order": "Scolopendromorpha",
+    "record_level": "Species-level record"
   },
   {
     "id": "coccinella-californica",
@@ -121,6 +142,9 @@
       "CalBug collection records where available",
       "iNaturalist",
       "GBIF"
-    ]
+    ],
+    "taxonomic_class": "Insecta",
+    "order": "Coleoptera",
+    "record_level": "Species-level record"
   }
 ]
