@@ -97,3 +97,8 @@ The Field Guide now presents records hierarchically: major group (Insecta, Arach
 The Field Guide includes a live GBIF occurrence-backed browser for Insecta and Arachnida. It loads California order facets, then family facets, then species keys for the selected family. Species keys are resolved through the GBIF Species API and link to GBIF taxon profiles. This is a much broader, expandable list than the eight curated starter profiles.
 
 Limitations: results represent GBIF occurrence records associated with California (country US, stateProvince California), not a definitive checklist of every species capable of occurring in the state. Historical records, synonyms, duplicate records, misidentifications, incomplete taxonomy, and records identified only to higher ranks can affect coverage. The browser requires internet access; the returned live taxonomy is not fully available offline. GBIF occurrence and taxonomy services are documented at https://techdocs.gbif.org/en/openapi/v1/occurrence and https://techdocs.gbif.org/en/openapi/v1/species.
+
+
+## Version 7 taxonomy-browser fix
+
+The live taxonomy browser now reads GBIF's current `facets` response format (with a legacy fallback), fixing the issue where the browser reported no orders even when occurrence data exists. It still depends on GBIF availability and California locality metadata; the occurrence-backed list is not guaranteed to include every species that occurs in California. Facet results are limited by the API's configured facet limit.

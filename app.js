@@ -75,7 +75,14 @@ async function gbifFacet(params) {
   const r = await fetch(`${GBIF_API}/occurrence/search?${q}`);
   if (!r.ok) throw new Error(`GBIF request failed (${r.status})`);
   const d = await r.json();
-  return (d.facetResults || [])[0]?.counts || [];
+  // GBIF's current occurrence API returns facets as `facets`, not `facetResults`.
+  // Keep the older property as a fallback for compatibility.
+  const facetList = d.facets || d.facetResults || [];
+  const wanted = params.facet;
+  const facet = Array.isArray(facetList)
+    ? (facetList.find(item => item.field === wanted) || facetList[0])
+    : facetList[wanted];
+  return facet?.counts || [];
 }
 async function gbifTaxon(key) {
   const r = await fetch(`${GBIF_API}/species/${encodeURIComponent(key)}`);
@@ -92,7 +99,7 @@ async function loadLiveTaxonomy() {
   status.textContent = "Finding California orders in GBIF…";
   try {
     const orderFacets = await gbifFacet({classKey:key, facet:"orderKey"});
-    if (!orderFacets.length) { status.textContent = "No order facets returned. Try again later or check GBIF records."; return; }
+    if (!orderFacets.length) { status.textContent = "GBIF returned no order groups for this selection. Check the connection or try the other group."; return; }
     const orders=[];
     for (let i=0;i<orderFacets.length;i+=8) orders.push(...await Promise.all(orderFacets.slice(i,i+8).map(async o=>{try{return {...o,taxon:await gbifTaxon(o.name)}}catch{return {...o,taxon:{scientificName:`Order taxon ${o.name}`}}}})));
     status.textContent = `Found ${orders.length} orders with California occurrence records. Open an order to load its families.`;
