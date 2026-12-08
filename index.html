@@ -33,6 +33,7 @@
     <nav class="tabs" aria-label="Main navigation">
       <button class="tab active" data-view="photo">Photo ID</button>
       <button class="tab" data-view="guide">Field guide</button>
+      <button class="tab" data-view="checklist">California checklist</button>
       <button class="tab" data-view="records">Explore records</button>
       <button class="tab" data-view="finds">My finds <span id="find-count" class="count">0</span></button>
     </nav>
@@ -100,8 +101,21 @@
           <option value="All">All groups</option><option>Spiders</option><option>Insects</option><option>Scorpions</option><option>Other arachnids</option><option>Myriapods</option>
         </select>
       </div>
-      <p class="muted small">Starter records are examples, not a complete California checklist. Scientific names and ranges should be checked against current taxonomic authorities before publication.</p>
+      <p class="muted small">These eight curated examples are a small field-guide sample, not the full checklist. Use the California checklist tab to load a much larger set of names from GBIF occurrence records.</p>
       <div id="species-grid" class="species-grid"></div>
+    </section>
+
+    <section id="view-checklist" class="view">
+      <div class="section-heading"><div><p class="eyebrow">EXPANDING SPECIES INDEX</p><h2>California arthropod checklist</h2></div><span class="step-label">LIVE DATA</span></div>
+      <div class="panel">
+        <h3>Load documented California records</h3>
+        <p class="muted">This searches GBIF occurrence records for Arthropoda reported from California and lists the scientific names found in those records. It is much larger than the small hand-written starter guide, but it is not a complete list of every species that lives in California. Records may include duplicates, synonyms, misidentifications, and historical records.</p>
+        <div class="search-row"><input id="checklist-search" type="search" placeholder="Filter scientific names…"><button id="load-checklist" class="button button-dark">Load California checklist</button></div>
+        <p id="checklist-status" class="muted small" aria-live="polite">Connect to the internet and load records to begin.</p>
+        <div id="checklist-results" class="results" aria-live="polite"></div>
+        <button id="checklist-more" class="button button-outline-card hidden">Load next page</button>
+        <p class="muted small">Source: GBIF occurrence API · Filter: country = United States, state/province = California, taxon = Arthropoda. Each name links to its GBIF occurrence search. For scientific use, verify accepted taxonomy and individual records.</p>
+      </div>
     </section>
 
     <section id="view-records" class="view">

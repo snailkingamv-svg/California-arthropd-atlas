@@ -57,6 +57,37 @@ function renderSpecies() {
     if (item) showSpecies(item);
   }));
 }
+// Live California arthropod checklist built from GBIF occurrence-name facets.
+let checklistOffset = 0;
+let checklistNames = [];
+const CHECKLIST_PAGE_SIZE = 500;
+async function loadChecklist(reset = false) {
+  const status = $("checklist-status"), target = $("checklist-results"), more = $("checklist-more");
+  if (reset) { checklistOffset = 0; checklistNames = []; target.innerHTML = ""; }
+  status.textContent = "Loading California arthropod occurrence names from GBIF…";
+  more.classList.add("hidden");
+  try {
+    const params = new URLSearchParams({country:"US", stateProvince:"California", taxonKey:"54", facet:"scientificName", facetLimit:String(CHECKLIST_PAGE_SIZE), facetOffset:String(checklistOffset), limit:"0"});
+    const response = await fetch(`https://api.gbif.org/v1/occurrence/search?${params}`);
+    if (!response.ok) throw new Error(`GBIF returned HTTP ${response.status}`);
+    const data = await response.json();
+    const facet = (data.facetResults || []).find(x => x.field === "SCIENTIFIC_NAME" || x.field === "scientificName") || (data.facetResults || [])[0];
+    const counts = facet?.counts || [];
+    if (!counts.length && checklistOffset === 0) { status.textContent = "GBIF returned no name facets for this query. Try again later or use Explore records."; return; }
+    checklistNames.push(...counts); checklistOffset += counts.length; renderChecklist();
+    status.textContent = `Loaded ${checklistNames.length.toLocaleString()} distinct scientific-name entries from GBIF facets. GBIF reports ${Number(data.count || 0).toLocaleString()} matching occurrence records. These are occurrence names, not a verified species total.`;
+    if (counts.length === CHECKLIST_PAGE_SIZE) more.classList.remove("hidden");
+  } catch (error) { status.textContent = `Could not load GBIF checklist: ${error.message}. Check your internet connection and try again.`; }
+}
+function renderChecklist() {
+  const query = ($("checklist-search").value || "").trim().toLowerCase();
+  const filtered = checklistNames.filter(x => String(x.name || "").toLowerCase().includes(query));
+  $("checklist-results").innerHTML = filtered.map(item => `<article class="result-card"><h4><i>${escapeHTML(item.name)}</i></h4><p>${Number(item.count || 0).toLocaleString()} matching occurrence records</p><a href="https://www.gbif.org/occurrence/search?country=US&state_province=California&taxon_key=54&scientific_name=${encodeURIComponent(item.name)}" target="_blank" rel="noreferrer">Open California records for this name ↗</a></article>`).join("") || `<p class="muted">No loaded names match that filter.</p>`;
+}
+$("load-checklist").addEventListener("click", () => loadChecklist(true));
+$("checklist-more").addEventListener("click", () => loadChecklist(false));
+$("checklist-search").addEventListener("input", renderChecklist);
+
 function showSpecies(item) {
   const detail = [
     `${item.common_name} (${item.scientific_name})`,

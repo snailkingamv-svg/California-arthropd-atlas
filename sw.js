@@ -1,4 +1,4 @@
-const CACHE = "caa-shell-v1";
+const CACHE = "caa-shell-v4";
 const CORE = ["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./data/species.json","./icons/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));

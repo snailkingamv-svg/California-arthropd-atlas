@@ -79,3 +79,10 @@ On an iPhone, deploy the folder to an HTTPS host, open the site in Safari, tap S
 4. Add IndexedDB offline storage and conflict-safe synchronization.
 5. Build county-level distribution maps with sensitive-location controls.
 6. Conduct expert review before presenting species-level claims as confirmed.
+
+
+## California checklist (v4)
+
+The app now includes a live California Arthropoda occurrence-name checklist. Open the **California checklist** tab and choose **Load California checklist**. It queries the GBIF occurrence API for US / California / Arthropoda records and displays scientific-name facets with record counts and links. The interface pages through up to 500 name facets at a time.
+
+This is an evidence-based occurrence index, not a complete inventory of all arthropods that could occur in California and not a verified count of species. Occurrence names can include synonyms, historical records, duplicates across datasets, and identification errors. Verify taxonomy and specimen/observation details before treating a record as a confirmed state occurrence. Internet access is required to load the checklist; the curated field-guide sample remains available offline.
