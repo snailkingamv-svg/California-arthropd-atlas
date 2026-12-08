@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173b2b">
+  <meta name="description" content="A field guide and observation notebook for California insects and arachnids.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>California Arthropod Atlas</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="California Arthropod Atlas home">
+      <span class="brand-mark">✳</span>
+      <span><strong>California Arthropod Atlas</strong><small>FIELD GUIDE · OBSERVATIONS · RESEARCH</small></span>
+    </a>
+    <span id="connection" class="status-pill">Checking connection…</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">CALIFORNIA NATURAL HISTORY</p>
+      <h1>Look closer.<br><em>Know what you found.</em></h1>
+      <p class="hero-copy">A growing field guide to California's insects, spiders, and other arthropods — from familiar backyard species to rare and poorly documented finds.</p>
+      <div class="hero-actions">
+        <button class="button button-light" data-view="photo">＋ Add a find</button>
+        <button class="button button-outline" data-view="guide">Explore field guide</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-view="photo">Photo ID</button>
+      <button class="tab" data-view="guide">Field guide</button>
+      <button class="tab" data-view="records">Explore records</button>
+      <button class="tab" data-view="finds">My finds <span id="find-count" class="count">0</span></button>
+    </nav>
+
+    <section id="view-photo" class="view active">
+      <div class="section-heading">
+        <div><p class="eyebrow">OBSERVATION WORKSPACE</p><h2>Start with a photograph</h2></div>
+        <span class="step-label">01 / OBSERVE</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <label class="upload-zone" for="photo-input">
+            <input id="photo-input" type="file" accept="image/*" capture="environment">
+            <span class="upload-icon">↥</span>
+            <strong>Add a photograph</strong>
+            <span>Take a picture or choose one from your library</span>
+            <span class="button button-dark">Choose photo</span>
+          </label>
+          <img id="photo-preview" class="photo-preview hidden" alt="Your selected specimen">
+          <div class="field">
+            <label for="observation-notes">Field notes</label>
+            <textarea id="observation-notes" rows="3" placeholder="Colors, approximate size, number of legs, behavior, habitat…"></textarea>
+          </div>
+          <div class="field">
+            <label for="observation-place">Where in California?</label>
+            <input id="observation-place" type="text" placeholder="e.g. Irvine, Orange County">
+            <small>For sensitive or rare species, avoid sharing exact locations publicly.</small>
+          </div>
+        </div>
+        <div class="panel guidance">
+          <p class="eyebrow">GET A BETTER IDENTIFICATION</p>
+          <h3>Photograph the details</h3>
+          <ul class="tips">
+            <li><b>Whole animal</b><span>Include the body and all visible legs or wings.</span></li>
+            <li><b>Top and side views</b><span>Different angles can reveal key structures.</span></li>
+            <li><b>Scale</b><span>Include a ruler or familiar object nearby, without touching it.</span></li>
+            <li><b>Habitat</b><span>Photograph the plant, web, burrow, or surroundings.</span></li>
+          </ul>
+          <div class="notice"><b>Photo recognition status</b><p>This starter version stores your photo and helps search scientific reference records. Automated image-based species recognition is not connected yet; it needs a dedicated model or identification service and must be validated before being treated as reliable.</p></div>
+        </div>
+      </div>
+      <div class="panel search-panel">
+        <div>
+          <p class="eyebrow">REFERENCE SEARCH</p>
+          <h3>Search a name or likely group</h3>
+          <p class="muted">Search iNaturalist taxon records, then inspect California observations and source links.</p>
+        </div>
+        <div class="search-row">
+          <input id="photo-search" type="search" placeholder="e.g. jumping spider, beetle, Latrodectus">
+          <button id="photo-search-btn" class="button button-dark">Search references</button>
+        </div>
+        <div id="photo-results" class="results" aria-live="polite"></div>
+        <button id="save-observation" class="button button-green" disabled>Save observation to My Finds</button>
+      </div>
+    </section>
+
+    <section id="view-guide" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">SPECIES LIBRARY</p><h2>Field guide</h2></div>
+        <span class="step-label">02 / LEARN</span>
+      </div>
+      <div class="search-row guide-search">
+        <input id="guide-search" type="search" placeholder="Search common name, scientific name, family…">
+        <select id="group-filter" aria-label="Filter by group">
+          <option value="All">All groups</option><option>Spiders</option><option>Insects</option><option>Scorpions</option><option>Other arachnids</option><option>Myriapods</option>
+        </select>
+      </div>
+      <p class="muted small">Starter records are examples, not a complete California checklist. Scientific names and ranges should be checked against current taxonomic authorities before publication.</p>
+      <div id="species-grid" class="species-grid"></div>
+    </section>
+
+    <section id="view-records" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">BIODIVERSITY DATA</p><h2>Explore occurrence records</h2></div>
+        <span class="step-label">03 / INVESTIGATE</span>
+      </div>
+      <div class="panel">
+        <h3>Search scientific records</h3>
+        <p class="muted">Look up a taxon, then retrieve recent iNaturalist observations and GBIF occurrence records associated with California.</p>
+        <div class="search-row">
+          <input id="record-search" type="search" placeholder="Scientific or common name">
+          <button id="record-search-btn" class="button button-dark">Search records</button>
+        </div>
+        <div id="record-results" class="results" aria-live="polite"></div>
+      </div>
+      <div class="source-grid">
+        <article class="source-card"><span class="source-icon">iN</span><h3>iNaturalist</h3><p>Community observations, photos, dates, and identification history.</p><a href="https://www.inaturalist.org/pages/api+reference" target="_blank" rel="noreferrer">API documentation ↗</a></article>
+        <article class="source-card"><span class="source-icon">GB</span><h3>GBIF</h3><p>Occurrence records from museums, research collections, and observation datasets.</p><a href="https://www.gbif.org/developer/summary" target="_blank" rel="noreferrer">API documentation ↗</a></article>
+        <article class="source-card"><span class="source-icon">CB</span><h3>CalBug</h3><p>California museum arthropod specimen digitization project. Dataset availability and reuse terms must be checked at the collection level.</p><a href="https://calbug.berkeley.edu/" target="_blank" rel="noreferrer">CalBug project ↗</a></article>
+      </div>
+      <div class="notice"><b>Data provenance matters</b><p>Observation records, museum specimens, and taxonomic opinions are different kinds of evidence. This app keeps source links and record types visible. A record from outside California is not automatically a California occurrence, and a single observation does not establish a new state record.</p></div>
+    </section>
+
+    <section id="view-finds" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">PERSONAL NOTEBOOK</p><h2>My finds</h2></div>
+        <span class="step-label">04 / DOCUMENT</span>
+      </div>
+      <div class="panel">
+        <p class="muted">Your saved observations are stored on this device in this prototype. They are not uploaded or shared.</p>
+        <div id="find-list" class="find-list"></div>
+        <button id="export-finds" class="button button-dark">Export observations as JSON</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>CALIFORNIA ARTHROPOD ATLAS</span><span>Research carefully · Observe respectfully · Verify identifications</span></footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

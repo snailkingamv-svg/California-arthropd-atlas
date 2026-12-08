@@ -1,0 +1,212 @@
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "caa-observations-v1";
+let selectedPhoto = null;
+let selectedReference = null;
+let species = [];
+
+async function loadSpecies() {
+  try {
+    const response = await fetch("./data/species.json");
+    species = await response.json();
+  } catch (error) {
+    species = [];
+  }
+  renderSpecies();
+}
+function toast(message) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove("show"), 2600);
+}
+function getFinds() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch { return []; }
+}
+function setFinds(items) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  renderFinds();
+}
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+
+function renderSpecies() {
+  const query = ($("guide-search")?.value || "").trim().toLowerCase();
+  const group = $("group-filter")?.value || "All";
+  const filtered = species.filter(item => {
+    const text = [item.common_name, item.scientific_name, item.family, item.group].join(" ").toLowerCase();
+    return text.includes(query) && (group === "All" || item.group === group);
+  });
+  $("species-grid").innerHTML = filtered.map(item => `
+    <article class="species-card">
+      <span class="tag">${escapeHTML(item.group)}</span>
+      <h3>${escapeHTML(item.common_name)}</h3>
+      <p class="latin">${escapeHTML(item.scientific_name)}</p>
+      <p>${escapeHTML(item.summary)}</p>
+      <p><b>Family:</b> ${escapeHTML(item.family || "Not specified")}</p>
+      <p><b>California status:</b> ${escapeHTML(item.california_status || "Needs verification")}</p>
+      <button class="button button-outline-card" data-species="${escapeHTML(item.id)}">View profile</button>
+    </article>`).join("") || `<p class="muted">No matching starter records. Try a broader search or use Explore records.</p>`;
+  document.querySelectorAll("[data-species]").forEach(btn => btn.addEventListener("click", () => {
+    const item = species.find(x => x.id === btn.dataset.species);
+    if (item) showSpecies(item);
+  }));
+}
+function showSpecies(item) {
+  const detail = [
+    `${item.common_name} (${item.scientific_name})`,
+    `Family: ${item.family || "Not specified"}`,
+    `Group: ${item.group}`,
+    `California status: ${item.california_status || "Needs verification"}`,
+    `Identification notes: ${item.identification || "No diagnostic notes yet."}`,
+    `Habitat: ${item.habitat || "Not specified"}`,
+    `Sources: ${(item.sources || []).join(", ") || "Not yet attached"}`
+  ].join("\n");
+  alert(detail);
+}
+$("guide-search").addEventListener("input", renderSpecies);
+$("group-filter").addEventListener("change", renderSpecies);
+
+$("photo-input").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return toast("Please choose an image file.");
+  selectedPhoto = file;
+  const preview = $("photo-preview");
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+  $("save-observation").disabled = false;
+  toast("Photo added. Add notes and search references.");
+});
+
+async function searchINaturalist(query, target) {
+  if (!query) return toast("Enter a common or scientific name first.");
+  target.innerHTML = `<p class="muted">Searching iNaturalist taxonomy…</p>`;
+  try {
+    const url = `https://api.inaturalist.org/v1/taxa/autocomplete?q=${encodeURIComponent(query)}&per_page=8`;
+    const response = await fetch(url, {headers: {"Accept": "application/json"}});
+    if (!response.ok) throw new Error(`iNaturalist returned ${response.status}`);
+    const data = await response.json();
+    const taxa = data.results || [];
+    if (!taxa.length) {
+      target.innerHTML = `<p class="muted">No matching taxa found. Try another spelling or a broader group.</p>`;
+      return;
+    }
+    target.innerHTML = taxa.map(t => `
+      <article class="result-card">
+        <h4>${escapeHTML(t.preferred_common_name || t.name)}</h4>
+        <p><i>${escapeHTML(t.name)}</i> · ${escapeHTML(t.rank || "taxon")}${t.iconic_taxon_name ? " · " + escapeHTML(t.iconic_taxon_name) : ""}</p>
+        <a href="https://www.inaturalist.org/taxa/${encodeURIComponent(t.id)}" target="_blank" rel="noreferrer">Open iNaturalist taxon ↗</a>
+        <a href="https://www.inaturalist.org/observations?taxon_id=${encodeURIComponent(t.id)}&place_id=14" target="_blank" rel="noreferrer">Browse California observations ↗</a>
+        <button class="button button-dark choose-reference" data-id="${t.id}" data-name="${escapeHTML(t.name)}" data-common="${escapeHTML(t.preferred_common_name || "")}">Use as candidate</button>
+      </article>`).join("");
+    target.querySelectorAll(".choose-reference").forEach(btn => btn.addEventListener("click", () => {
+      selectedReference = {id: btn.dataset.id, scientific_name: btn.dataset.name, common_name: btn.dataset.common};
+      $("save-observation").disabled = !selectedPhoto;
+      toast(`Candidate selected: ${selectedReference.scientific_name}`);
+    }));
+  } catch (error) {
+    target.innerHTML = `<p class="muted">Could not reach iNaturalist. Check your connection and try again. (${escapeHTML(error.message)})</p>`;
+  }
+}
+$("photo-search-btn").addEventListener("click", () => searchINaturalist($("photo-search").value.trim(), $("photo-results")));
+$("photo-search").addEventListener("keydown", e => { if (e.key === "Enter") $("photo-search-btn").click(); });
+$("record-search-btn").addEventListener("click", () => searchRecords($("record-search").value.trim()));
+$("record-search").addEventListener("keydown", e => { if (e.key === "Enter") $("record-search-btn").click(); });
+
+async function searchRecords(query) {
+  const target = $("record-results");
+  if (!query) return toast("Enter a taxon name.");
+  target.innerHTML = `<p class="muted">Searching reference sources…</p>`;
+  const sections = [];
+  try {
+    const iurl = `https://api.inaturalist.org/v1/taxa/autocomplete?q=${encodeURIComponent(query)}&per_page=5`;
+    const ir = await fetch(iurl);
+    const idata = await ir.json();
+    const taxa = idata.results || [];
+    sections.push(`<h3>iNaturalist taxa</h3>` + (taxa.length ? taxa.map(t => `
+      <article class="result-card"><h4>${escapeHTML(t.preferred_common_name || t.name)}</h4>
+      <p><i>${escapeHTML(t.name)}</i> · ${escapeHTML(t.rank || "taxon")}</p>
+      <a href="https://www.inaturalist.org/observations?taxon_id=${t.id}&place_id=14" target="_blank" rel="noreferrer">California observations ↗</a></article>`).join("") : `<p class="muted">No taxon matches.</p>`));
+  } catch { sections.push(`<p class="muted">iNaturalist lookup unavailable.</p>`); }
+  try {
+    const gurl = `https://api.gbif.org/v1/occurrence/search?country=US&stateProvince=California&scientificName=${encodeURIComponent(query)}&limit=5`;
+    const gr = await fetch(gurl);
+    const gd = await gr.json();
+    const records = gd.results || [];
+    sections.push(`<h3>GBIF California occurrence records</h3>` + (records.length ? records.map(r => `
+      <article class="result-card"><h4>${escapeHTML(r.scientificName || query)}</h4>
+      <p>${escapeHTML(r.basisOfRecord || "Occurrence")} · ${escapeHTML(r.institutionCode || "Institution not listed")} · ${escapeHTML(r.year || "Date unknown")}</p>
+      <p>${escapeHTML(r.locality || r.stateProvince || "Locality not provided")}</p>
+      ${r.key ? `<a href="https://www.gbif.org/occurrence/${r.key}" target="_blank" rel="noreferrer">Open GBIF record ↗</a>` : ""}</article>`).join("") : `<p class="muted">No matching California GBIF records returned. Try a scientific name or broader taxon.</p>`));
+  } catch { sections.push(`<p class="muted">GBIF lookup unavailable.</p>`); }
+  sections.push(`<p class="muted small">CalBug records may also be represented in aggregated collection datasets, including GBIF where published. This starter does not yet query a dedicated CalBug endpoint or claim that all CalBug holdings are indexed here.</p>`);
+  target.innerHTML = sections.join("");
+}
+
+$("save-observation").addEventListener("click", async () => {
+  if (!selectedPhoto) return;
+  const record = {
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    created_at: new Date().toISOString(),
+    notes: $("observation-notes").value.trim(),
+    place: $("observation-place").value.trim(),
+    candidate: selectedReference,
+    photo_name: selectedPhoto.name,
+    photo_data: await fileToDataURL(selectedPhoto),
+    identification_status: selectedReference ? "Candidate selected — unverified" : "Unidentified"
+  };
+  const finds = getFinds();
+  finds.unshift(record);
+  setFinds(finds);
+  toast("Observation saved on this device.");
+  $("save-observation").disabled = true;
+});
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function renderFinds() {
+  const finds = getFinds();
+  $("find-count").textContent = finds.length;
+  $("find-list").innerHTML = finds.length ? finds.map(f => `
+    <article class="find-card">
+      ${f.photo_data ? `<img src="${f.photo_data}" alt="">` : ""}
+      <div><strong>${escapeHTML(f.candidate?.common_name || f.candidate?.scientific_name || "Unidentified arthropod")}</strong>
+      <small>${escapeHTML(f.identification_status)} · ${new Date(f.created_at).toLocaleDateString()}</small>
+      <small>${escapeHTML(f.place || "Location not added")}</small>
+      <small>${escapeHTML(f.notes || "No field notes")}</small></div>
+      <button class="button button-outline-card delete-find" data-id="${escapeHTML(f.id)}">Delete</button>
+    </article>`).join("") : `<p class="muted">No observations saved yet. Add a photograph to start your notebook.</p>`;
+  document.querySelectorAll(".delete-find").forEach(btn => btn.addEventListener("click", () => setFinds(getFinds().filter(f => f.id !== btn.dataset.id))));
+}
+$("export-finds").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(getFinds(), null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "california-arthropod-atlas-observations.json"; a.click();
+  URL.revokeObjectURL(url);
+});
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function updateConnection() {
+  const node = $("connection");
+  node.textContent = navigator.onLine ? "Online · sync-ready" : "Offline · local mode";
+  node.style.color = navigator.onLine ? "#2f7048" : "#8b6222";
+}
+window.addEventListener("online", updateConnection);
+window.addEventListener("offline", updateConnection);
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+updateConnection();
+loadSpecies();
+renderFinds();

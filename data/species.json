@@ -1,0 +1,126 @@
+[
+  {
+    "id": "latrodectus-hesperus",
+    "common_name": "Western black widow",
+    "scientific_name": "Latrodectus hesperus",
+    "family": "Theridiidae",
+    "group": "Spiders",
+    "california_status": "Native; broadly documented in California",
+    "summary": "A widow spider; mature females are typically glossy dark with a red hourglass marking on the underside.",
+    "identification": "Use the ventral hourglass, body proportions, and adult female morphology. Juveniles and males can look very different; do not identify from color alone.",
+    "habitat": "Around structures, woodpiles, fences, and sheltered outdoor sites.",
+    "sources": [
+      "iNaturalist taxon records",
+      "California museum collections; verify specimen-level records"
+    ]
+  },
+  {
+    "id": "aphonopelma-spp",
+    "common_name": "California tarantulas",
+    "scientific_name": "Aphonopelma spp.",
+    "family": "Theraphosidae",
+    "group": "Spiders",
+    "california_status": "Native; multiple species occur in California",
+    "summary": "Large, ground-dwelling, hairy spiders. Species-level identification can require close examination and expert taxonomic characters.",
+    "identification": "Color and size alone are usually insufficient for species-level identification. Record locality carefully and compare adult morphology with current revisions.",
+    "habitat": "Arid and semi-arid habitats, grasslands, foothills, and burrows.",
+    "sources": [
+      "iNaturalist",
+      "GBIF",
+      "taxonomic revisions required for species-level ID"
+    ]
+  },
+  {
+    "id": "phidippus-johnsoni",
+    "common_name": "Johnson's jumping spider",
+    "scientific_name": "Phidippus johnsoni",
+    "family": "Salticidae",
+    "group": "Spiders",
+    "california_status": "Documented in California; verify local occurrence",
+    "summary": "A robust jumping spider; mature females commonly show a red abdomen with a dark central marking, while males differ.",
+    "identification": "Check eye arrangement, body shape, abdominal pattern, and sex/age-related variation. Compare with similar Phidippus species.",
+    "habitat": "Shrubs, fences, woodland edges, and sunny vegetation.",
+    "sources": [
+      "iNaturalist taxon records",
+      "regional spider references"
+    ]
+  },
+  {
+    "id": "stenopelmatus-spp",
+    "common_name": "Jerusalem crickets",
+    "scientific_name": "Stenopelmatus spp.",
+    "family": "Stenopelmatidae",
+    "group": "Insects",
+    "california_status": "Native; species diversity and boundaries require taxonomic care",
+    "summary": "Large, flightless, mostly nocturnal insects with a stout body, strong legs, and a distinctive rounded head.",
+    "identification": "Distinguish species using current taxonomic keys and locality; common names can refer to multiple species.",
+    "habitat": "Soil, gardens, grasslands, and beneath rocks or logs.",
+    "sources": [
+      "iNaturalist",
+      "CalBug / museum specimen records where available"
+    ]
+  },
+  {
+    "id": "hadrurus-arizonensis",
+    "common_name": "Giant desert hairy scorpion",
+    "scientific_name": "Hadrurus arizonensis",
+    "family": "Caraboctonidae",
+    "group": "Scorpions",
+    "california_status": "Native; desert regions of southeastern California",
+    "summary": "A large, pale yellow scorpion with darker dorsal markings and conspicuous sensory hairs.",
+    "identification": "Confirm with a combination of body coloration, pectines, metasoma, pedipalps, and geographic range; avoid handling.",
+    "habitat": "Desert environments, often in burrows or beneath cover.",
+    "sources": [
+      "iNaturalist",
+      "GBIF",
+      "scorpion taxonomic literature"
+    ]
+  },
+  {
+    "id": "mastigoproctus-giganteus",
+    "common_name": "Vinegaroon",
+    "scientific_name": "Mastigoproctus giganteus",
+    "family": "Thelyphonidae",
+    "group": "Other arachnids",
+    "california_status": "California occurrence requires locality-specific verification",
+    "summary": "A whip scorpion with large pedipalps and a thin whip-like flagellum; can spray an acetic-acid defensive fluid.",
+    "identification": "The whip-like tail and robust grasping pedipalps distinguish vinegaroons from true scorpions.",
+    "habitat": "Arid habitats and sheltered spaces under rocks or logs.",
+    "sources": [
+      "iNaturalist",
+      "GBIF; verify California records"
+    ]
+  },
+  {
+    "id": "scolopendra-polymorpha",
+    "common_name": "Common desert centipede",
+    "scientific_name": "Scolopendra polymorpha",
+    "family": "Scolopendridae",
+    "group": "Myriapods",
+    "california_status": "Native; documented in western North America including California",
+    "summary": "A large, fast centipede with one pair of legs per body segment and variable coloration.",
+    "identification": "Use body segmentation, coloration, terminal legs, and geographic context. Avoid handling; bites can be painful.",
+    "habitat": "Deserts, dry scrub, and beneath rocks or woody debris.",
+    "sources": [
+      "iNaturalist",
+      "GBIF",
+      "regional myriapod literature"
+    ]
+  },
+  {
+    "id": "coccinella-californica",
+    "common_name": "California lady beetle",
+    "scientific_name": "Coccinella californica",
+    "family": "Coccinellidae",
+    "group": "Insects",
+    "california_status": "Native; check current taxonomic treatment and records",
+    "summary": "A lady beetle associated with western North America; identification should use elytral and pronotal characters.",
+    "identification": "Do not rely on a generic red-and-black lady beetle pattern; compare diagnostic markings and pronotum.",
+    "habitat": "Vegetation where aphids and other soft-bodied prey occur.",
+    "sources": [
+      "CalBug collection records where available",
+      "iNaturalist",
+      "GBIF"
+    ]
+  }
+]
